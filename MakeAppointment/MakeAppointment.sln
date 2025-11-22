@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36301.6
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MakeAppointment", "MakeAppointment.csproj", "{DA5CB95B-8D96-4073-91E9-8694950A61BF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MakeAppointment_DAL", "..\MakeAppointment_DAL\MakeAppointment_DAL.csproj", "{F917C179-DF87-43F2-A51D-CD8E15F9C6CC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DA5CB95B-8D96-4073-91E9-8694950A61BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA5CB95B-8D96-4073-91E9-8694950A61BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA5CB95B-8D96-4073-91E9-8694950A61BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA5CB95B-8D96-4073-91E9-8694950A61BF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F917C179-DF87-43F2-A51D-CD8E15F9C6CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F917C179-DF87-43F2-A51D-CD8E15F9C6CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F917C179-DF87-43F2-A51D-CD8E15F9C6CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F917C179-DF87-43F2-A51D-CD8E15F9C6CC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {BD37FCAF-8FC8-4321-913B-7B53BF0A8FE8}
+	EndGlobalSection
+EndGlobal

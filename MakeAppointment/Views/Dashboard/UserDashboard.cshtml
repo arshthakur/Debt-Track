@@ -1,0 +1,566 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .topNavForAllPages {
+            display: flex;
+            justify-content: space-between;
+            background-color: #ffffff;
+            padding: 0 20px;
+            border-bottom: 2px solid #e5e7eb;
+            max-w-4xl;
+            margin: 0 auto;
+            border-top-left-radius: 0.5rem;
+            border-top-right-radius: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .nav-link {
+            padding: 16px 20px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 4px solid transparent;
+            transition: all 0.2s ease-in-out;
+            margin-bottom: -2px;
+        }
+
+            .nav-link:hover {
+                color: #4f46e5;
+            }
+
+            .nav-link.active {
+                color: #4f46e5;
+                border-bottom-color: #4f46e5;
+            }
+
+        .sub-nav-container {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            background-color: #f9fafb;
+            border-bottom: 2px solid #e5e7eb;
+            max-w-4xl;
+            margin: 0 auto;
+        }
+
+        .sub-nav-link {
+            padding: 12px 16px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #4b5563;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease-in-out;
+        }
+
+            .sub-nav-link:hover {
+                color: #4f46e5;
+                background-color: #f3f4f6;
+            }
+
+            .sub-nav-link.active {
+                color: #4f46e5;
+                font-weight: 600;
+                border-bottom-color: #4f46e5;
+            }
+
+        .sub-tab-content {
+            display: none;
+            background-color: #ffffff;
+            border-radius: 0 0 0.5rem 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+            .sub-tab-content.active {
+                display: block;
+            }
+
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div id="modal-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+        <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+            <form id="contact-form">
+                <h2 class="mb-4 text-2xl font-bold text-gray-800">Verify Customer</h2>
+                <p class="mb-6 text-gray-600">Please enter the contact number to fetch customer details.</p>
+                <div>
+                    <label for="contact-no" class="mb-2 block text-sm font-medium text-gray-700">Contact Number</label>
+                    <input type="tel" id="contact-no" name="contact-no" value="1234567890" class="w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" placeholder="Enter 10-digit number">
+                </div>
+                <button type="submit" class="mt-6 w-full rounded-lg bg-indigo-600 px-4 py-2 text-base font-semibold text-white shadow-md transition-all duration-200 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    Fetch Details
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="main-app-content" class="hidden">
+        <div id="tab-content-container">
+            <div id="content-ledger" class="tab-content" style="display: block;">
+
+                <div id="dashboard-content" class="max-w-4xl mx-auto">
+
+                    <div class="mb-8 flex flex-col items-center space-y-4 rounded-b-lg rounded-t-none bg-white p-6 shadow-md md:flex-row md:space-y-0 md:space-x-6">
+                        <img id="profile-pic" alt="Customer Photo" class="h-24 w-24 rounded-full border-4 border-white shadow-sm md:h-28 md:w-28">
+                        <div>
+                            <h1 id="user-name" class="text-center text-3xl font-bold text-gray-900 md:text-left"></h1>
+                            <p id="user-contact" class="text-center text-lg text-gray-600 md:text-left"></p>
+                        </div>
+                    </div>
+
+                    <div class="sub-nav-container">
+                        <div class="sub-nav-link active" data-sub-target="sub-content-basic">Basic Details</div>
+                        <div class="sub-nav-link" data-sub-target="sub-content-bank">Bank Details</div>
+                        <div class="sub-nav-link" data-sub-target="sub-content-address">Address</div>
+                        <div class="sub-nav-link" data-sub-target="sub-content-vehicle">Vehicle</div>
+                        <div class="sub-nav-link" data-sub-target="sub-content-employment">Employment</div>
+                        <div class="sub-nav-link" data-sub-target="sub-content-ecommerce">Ecommerce</div>
+                        <div class="sub-nav-link" data-sub-target="sub-content-legal">Legal</div>
+                    </div>
+
+                    <div id="sub-tab-content-container">
+
+                        <div id="sub-content-basic" class="sub-tab-content active p-4">
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Full Name</span>
+                                    <span id="basic-name" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Date of Birth</span>
+                                    <span id="basic-dob" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Email Address</span>
+                                    <span id="basic-email" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">PAN Number</span>
+                                    <span id="basic-pan" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sub-content-bank" class="sub-tab-content p-4">
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Bank Name</span>
+                                    <span id="bank-name" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Account Number</span>
+                                    <span id="bank-ac" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">IFSC Code</span>
+                                    <span id="bank-ifsc" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Account Type</span>
+                                    <span id="bank-type" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sub-content-address" class="sub-tab-content p-4">
+                            <p class="font-semibold text-gray-800">Current Address</p>
+                            <div class="grid grid-cols-1 gap-4 pt-2 md:grid-cols-2">
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Street Address</span>
+                                    <span id="addr-street" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Landmark</span>
+                                    <span id="addr-landmark" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">City</span>
+                                    <span id="addr-city" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">State & Pincode</span>
+                                    <span id="addr-state" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Country & Countrycode</span>
+                                    <span id="addr-country" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                            </div>
+                            <p class="mt-4 border-t pt-4 font-semibold text-gray-800">Previous Address</p>
+                            <div class="grid grid-cols-1 gap-4 pt-2 md:grid-cols-2">
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Street Address</span>
+                                    <span id="prev-addr-street" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Landmark</span>
+                                    <span id="prev-addr-landmark" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">City</span>
+                                    <span id="prev-addr-city" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">State & Pincode</span>
+                                    <span id="prev-addr-state" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Country & Countrycode</span>
+                                    <span id="prev-addr-country" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sub-content-vehicle" class="sub-tab-content p-4">
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Owner Name</span>
+                                    <span id="vehicle-owner-name" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Present Address</span>
+                                    <span id="vehicle-present-addr" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Permanent Address</span>
+                                    <span id="vehicle-perm-addr" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Registered RTO</span>
+                                    <span id="vehicle-rto" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Vehicle Make</span>
+                                    <span id="vehicle-make" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Vehicle Model</span>
+                                    <span id="vehicle-model" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Chasis No.</span>
+                                    <span id="vehicle-chasis" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Engine No.</span>
+                                    <span id="vehicle-engine" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Colour</span>
+                                    <span id="vehicle-colour" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Issue Date</span>
+                                    <span id="vehicle-issue-date" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Expiry Date</span>
+                                    <span id="vehicle-expiry-date" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Insurance Valid Till</span>
+                                    <span id="vehicle-ins" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                            </div>
+                            <p class="mt-4 border-t pt-4 font-semibold text-gray-800">Challan Details</p>
+                            <div class="grid grid-cols-1 gap-4 pt-2 md:grid-cols-2">
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Document Id</span>
+                                    <span id="challan-doc-id" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Status</span>
+                                    <span id="challan-status" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Date</span>
+                                    <span id="challan-date" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Accused Name</span>
+                                    <span id="challan-accused" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Offence</span>
+                                    <span id="challan-offence" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Amount</span>
+                                    <span id="challan-amount" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Area Name</span>
+                                    <span id="challan-area" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">State</span>
+                                    <span id="challan-state" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sub-content-employment" class="sub-tab-content p-4">
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Name</span>
+                                    <span id="emp-name" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Guardian</span>
+                                    <span id="emp-guardian" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Organization</span>
+                                    <span id="emp-org" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Mentor Id</span>
+                                    <span id="emp-mentor-id" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Date Of Joining</span>
+                                    <span id="emp-doj" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Exit Date</span>
+                                    <span id="emp-exit-date" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sub-content-ecommerce" class="sub-tab-content p-4">
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Recent Delivery</span>
+                                    <span id="ecom-recent" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Delivery Address</span>
+                                    <span id="ecom-addr" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sub-content-legal" class="sub-tab-content p-4">
+                            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Court Record</span>
+                                    <span id="legal-court" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                                <div class="kv-pair">
+                                    <span class="block text-sm font-medium text-gray-500">Criminal Record</span>
+                                    <span id="legal-criminal" class="block text-base font-semibold text-gray-900"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modalOverlay = document.getElementById('modal-overlay');
+            const contactForm = document.getElementById('contact-form');
+            const contactInput = document.getElementById('contact-no');
+            const mainAppContent = document.getElementById('main-app-content');
+
+            const imageBasePath = '@Url.Content("~/img/")';
+            const placeholderImagePath = '@Url.Content("~/img/placeholer.jpeg")';
+
+                   function getFakeData(contactNo) {
+            const seed = parseInt(contactNo.slice(-4) || "1234");
+            const firstNames = ["Rohan", "Priya", "Amit", "Sonia", "Vikram"];
+            const lastNames = ["Sharma", "Patel", "Singh", "Gupta", "Kumar"];
+            const profilePics = ["Rohan.jpeg", "Priya.jpeg", "Amit.jpeg", "Sonia.jpeg", "Vikram.jpeg"];
+            const banks = ["HDFC", "ICICI", "SBI", "Axis", "Kotak"];
+            const cities = ["Mumbai", "Delhi", "Bangalore", "Kolkata", "Chennai"];
+            const states = ["Maharashtra", "Delhi", "Karnataka", "West Bengal", "Tamil Nadu"];
+            const pincodes = ["400001", "110001", "560001", "700001", "600001"];
+            const makes = ["Maruti Suzuki", "Hyundai", "Tata", "Mahindra", "Kia"];
+            const models = ["Swift", "Creta", "Nexon", "XUV700", "Seltos"];
+            const orgs = ["Swiggy", "Zomato", "Amazon", "Flipkart", "Myntra"];
+
+            return {
+                fullName: `${firstNames[seed % 5]} ${lastNames[seed % 5]}`,
+                profilePic: profilePics[seed % 5],
+                dob: `${seed % 28 + 1}-${seed % 12 + 1}-19${seed % 30 + 65}`,
+                email: `user${seed}@@example.com`,
+                pan: `ABCDE${seed % 8999 + 1000}F`,
+                bank: banks[seed % 5],
+                account: `XXXXXX${seed}`,
+                ifsc: `IFSC00${seed % 999}`,
+                accountType: seed % 2 === 0 ? "Savings" : "Current",
+                street: `Street ${seed}`,
+                landmark: "Near Park",
+                city: cities[seed % 5],
+                state: states[seed % 5],
+                pincode: pincodes[seed % 5],
+                country: "India",
+                countrycode: "+91",
+                prevStreet: `Old Street ${seed}`,
+                prevLandmark: "Old Landmark",
+                prevCity: cities[(seed + 1) % 5],
+                prevState: states[(seed + 1) % 5],
+                prevPincode: pincodes[(seed + 1) % 5],
+                prevCountry: "India",
+                prevCountrycode: "+91",
+                vehicleOwner: `${firstNames[seed % 5]} ${lastNames[seed % 5]}`,
+                vehiclePresentAddr: cities[seed % 5],
+                vehiclePermAddr: states[seed % 5],
+                rto: `RTO-${seed % 100}`,
+                make: makes[seed % 5],
+                model: models[seed % 5],
+                chasis: `CHS${seed}XYZ`,
+                engine: `ENG${seed}ABC`,
+                colour: seed % 2 === 0 ? "White" : "Black",
+                issueDate: `202${seed % 10}-01-15`,
+                expiryDate: `203${seed % 10}-12-10`,
+                insurance: `202${seed % 10}-11-20`,
+                challanDoc: `DOC${seed}`,
+                challanStatus: seed % 2 === 0 ? "Paid" : "Unpaid",
+                challanDate: `202${seed % 10}-05-20`,
+                challanAccused: lastNames[seed % 5],
+                challanOffence: seed % 2 === 0 ? "Speeding" : "Signal Jump",
+                challanAmount: seed % 2000 + 500,
+                challanArea: cities[seed % 5],
+                challanState: states[seed % 5],
+                empName: firstNames[seed % 5],
+                empGuardian: `${lastNames[seed % 5]} Sr.`,
+                empOrg: orgs[seed % 5],
+                empMentor: `MNTR-${seed % 9999}`,
+                empDoj: `201${seed % 10}-02-10`,
+                empExit: seed % 2 === 0 ? `202${seed % 10}-08-12` : "Present",
+                ecomRecent: `Delivered Item ${seed}`,
+                ecomAddr: `${cities[seed % 5]}, ${states[seed % 5]}`,
+                legalCourt: seed % 2 === 0 ? "No Court Records" : "Pending Case",
+                legalCriminal: seed % 3 === 0 ? "No Criminal Records" : "Record Found"
+            };
+        }
+
+        function fillData(data) {
+            document.getElementById("user-name").innerText = data.fullName;
+            document.getElementById("user-contact").innerText = contactInput.value;
+            document.getElementById("profile-pic").src = imageBasePath + data.profilePic;
+
+            document.getElementById("basic-name").innerText = data.fullName;
+            document.getElementById("basic-dob").innerText = data.dob;
+            document.getElementById("basic-email").innerText = data.email;
+            document.getElementById("basic-pan").innerText = data.pan;
+
+            document.getElementById("bank-name").innerText = data.bank;
+            document.getElementById("bank-ac").innerText = data.account;
+            document.getElementById("bank-ifsc").innerText = data.ifsc;
+            document.getElementById("bank-type").innerText = data.accountType;
+
+            document.getElementById("addr-street").innerText = data.street;
+            document.getElementById("addr-landmark").innerText = data.landmark;
+            document.getElementById("addr-city").innerText = data.city;
+            document.getElementById("addr-state").innerText = `${data.state} - ${data.pincode}`;
+            document.getElementById("addr-country").innerText = `${data.country} - ${data.countrycode}`;
+
+            document.getElementById("prev-addr-street").innerText = data.prevStreet;
+            document.getElementById("prev-addr-landmark").innerText = data.prevLandmark;
+            document.getElementById("prev-addr-city").innerText = data.prevCity;
+            document.getElementById("prev-addr-state").innerText = `${data.prevState} - ${data.prevPincode}`;
+            document.getElementById("prev-addr-country").innerText = `${data.prevCountry} - ${data.prevCountrycode}`;
+
+            document.getElementById("vehicle-owner-name").innerText = data.vehicleOwner;
+            document.getElementById("vehicle-present-addr").innerText = data.vehiclePresentAddr;
+            document.getElementById("vehicle-perm-addr").innerText = data.vehiclePermAddr;
+            document.getElementById("vehicle-rto").innerText = data.rto;
+            document.getElementById("vehicle-make").innerText = data.make;
+            document.getElementById("vehicle-model").innerText = data.model;
+            document.getElementById("vehicle-chasis").innerText = data.chasis;
+            document.getElementById("vehicle-engine").innerText = data.engine;
+            document.getElementById("vehicle-colour").innerText = data.colour;
+            document.getElementById("vehicle-issue-date").innerText = data.issueDate;
+            document.getElementById("vehicle-expiry-date").innerText = data.expiryDate;
+            document.getElementById("vehicle-ins").innerText = data.insurance;
+
+            document.getElementById("challan-doc-id").innerText = data.challanDoc;
+            document.getElementById("challan-status").innerText = data.challanStatus;
+            document.getElementById("challan-date").innerText = data.challanDate;
+            document.getElementById("challan-accused").innerText = data.challanAccused;
+            document.getElementById("challan-offence").innerText = data.challanOffence;
+            document.getElementById("challan-amount").innerText = data.challanAmount;
+            document.getElementById("challan-area").innerText = data.challanArea;
+            document.getElementById("challan-state").innerText = data.challanState;
+
+            document.getElementById("emp-name").innerText = data.empName;
+            document.getElementById("emp-guardian").innerText = data.empGuardian;
+            document.getElementById("emp-org").innerText = data.empOrg;
+            document.getElementById("emp-mentor-id").innerText = data.empMentor;
+            document.getElementById("emp-doj").innerText = data.empDoj;
+            document.getElementById("emp-exit-date").innerText = data.empExit;
+
+            document.getElementById("ecom-recent").innerText = data.ecomRecent;
+            document.getElementById("ecom-addr").innerText = data.ecomAddr;
+
+            document.getElementById("legal-court").innerText = data.legalCourt;
+            document.getElementById("legal-criminal").innerText = data.legalCriminal;
+        }
+
+
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const contactNo = contactInput.value.trim();
+                if (contactNo.length !== 10) {
+                    alert("Enter a valid 10-digit contact number.");
+                    return;
+                }
+                const data = getFakeData(contactNo);
+                fillData(data);
+                modalOverlay.classList.add("hidden");
+                mainAppContent.classList.remove("hidden");
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    const targetId = link.dataset.target;
+
+                    navLinks.forEach(nav => nav.classList.remove('active'));
+                    tabContents.forEach(content => content.style.display = 'none');
+
+                    link.classList.add('active');
+                    document.getElementById(targetId).style.display = 'block';
+                });
+            });
+
+            const subNavLinks = document.querySelectorAll('.sub-nav-link');
+            const subTabContents = document.querySelectorAll('.sub-tab-content');
+
+            subNavLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    const targetId = link.dataset.subTarget;
+
+                    subNavLinks.forEach(nav => nav.classList.remove('active'));
+                    subTabContents.forEach(content => content.classList.remove('active'));
+
+                    link.classList.add('active');
+                    document.getElementById(targetId).classList.add('active');
+                });
+            });
+        });
+    </script>
+
+
+</body>
+</html>
